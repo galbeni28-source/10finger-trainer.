@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10-Finger-Trainer</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 900px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+h1 { text-align: center; }
+
+select, button, textarea {
+  font-size: 16px;
+  padding: 8px;
+  margin: 5px 0;
+}
+
+.menu button {
+  margin-right: 5px;
+}
+
+#text {
+  background: #eee;
+  padding: 15px;
+  border-radius: 5px;
+  min-height: 60px;
+  font-size: 18px;
+}
+
+textarea {
+  width: 100%;
+  height: 80px;
+}
+
+.keyboard {
+  margin-top: 20px;
+}
+.row {
+  display: flex;
+  justify-content: center;
+}
+.key {
+  border: 1px solid #999;
+  margin: 3px;
+  padding: 10px;
+  width: 38px;
+  text-align: center;
+  border-radius: 4px;
+  background: #fff;
+}
+.active {
+  background: black;
+  color: white;
+}
+
+/* Fingerfarben */
+.f1 { background:#ffb3b3; }
+.f2 { background:#ffd9b3; }
+.f3 { background:#ffffb3; }
+.f4 { background:#b3ffb3; }
+.f5 { background:#b3ffff; }
+.f6 { background:#b3d9ff; }
+.f7 { background:#d9b3ff; }
+.f8 { background:#ffb3e6; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>10-Finger-Trainer</h1>
+
+<label>Sprache:</label>
+<select id="lang" onchange="setLanguage()">
+  <option value="de">Deutsch (QWERTZ)</option>
+  <option value="en">English (QWERTY)</option>
+  <option value="fr">Français (AZERTY)</option>
+  <option value="es">Español</option>
+  <option value="pt">Português</option>
+  <option value="hu">Magyar</option>
+</select>
+
+<div class="menu">
+  <button onclick="setMode('learn')">Lernen</button>
+  <button onclick="setMode('train')">Training</button>
+  <button onclick="setMode('free')">Freischreiben</button>
+</div>
+
+<div id="text"></div>
+<textarea id="input" placeholder="Hier tippen..."></textarea>
+
+<div class="keyboard" id="keyboard"></div>
+
+</div>
+
+<script>
+const layouts = {
+  de: [["Q","W","E","R","T","Z","U","I","O","P"],
+       ["A","S","D","F","G","H","J","K","L"],
+       ["Y","X","C","V","B","N","M"]],
+  en: [["Q","W","E","R","T","Y","U","I","O","P"],
+       ["A","S","D","F","G","H","J","K","L"],
+       ["Z","X","C","V","B","N","M"]],
+  fr: [["A","Z","E","R","T","Y","U","I","O","P"],
+       ["Q","S","D","F","G","H","J","K","L","M"],
+       ["W","X","C","V","B","N"]],
+  es: [["Q","W","E","R","T","Y","U","I","O","P"],
+       ["A","S","D","F","G","H","J","K","L","Ñ"],
+       ["Z","X","C","V","B","N","M"]],
+  pt: [["Q","W","E","R","T","Y","U","I","O","P"],
+       ["A","S","D","F","G","H","J","K","L","Ç"],
+       ["Z","X","C","V","B","N","M"]],
+  hu: [["Q","W","E","R","T","Z","U","I","O","P"],
+       ["A","S","D","F","G","H","J","K","L"],
+       ["Y","X","C","V","B","N","M"]]
+};
+
+const fingerMap = {
+Q:"f1",A:"f1",Y:"f1",
+W:"f2",S:"f2",X:"f2",
+E:"f3",D:"f3",C:"f3",
+R:"f4",F:"f4",V:"f4",T:"f4",G:"f4",B:"f4",
+H:"f5",N:"f5",U:"f5",J:"f5",M:"f5",Z:"f5",
+I:"f6",K:"f6",
+O:"f7",L:"f7",
+P:"f8",Ñ:"f8",Ç:"f8"
+};
+
+let lang="de";
+let mode="learn";
+let textIndex=0;
+
+const texts = {
+  de: {
+    learn: "fj fj fj dk dk dk sl sl sl",
+    train: "Übung macht den Meister und verbessert das Schreiben.",
+  },
+  en: {
+    learn: "fj fj fj dk dk dk sl sl sl",
+    train: "Practice makes perfect and improves typing skills.",
+  },
+  fr: {
+    learn: "fj fj fj dk dk dk sl sl sl",
+    train: "La pratique améliore la frappe au clavier.",
+  }
+};
+
+function setLanguage() {
+  lang = document.getElementById("lang").value;
+  reset();
+}
+
+function setMode(m) {
+  mode = m;
+  reset();
+}
+
+function reset() {
+  textIndex = 0;
+  document.getElementById("input").value="";
+  document.getElementById("text").textContent =
+    mode==="free" ? "Freies Schreiben" : texts[lang]?.[mode] || "";
+  drawKeyboard();
+}
+
+function drawKeyboard(active) {
+  const kb = document.getElementById("keyboard");
+  kb.innerHTML="";
+  layouts[lang].forEach(row=>{
+    const r=document.createElement("div");
+    r.className="row";
+    row.forEach(k=>{
+      const d=document.createElement("div");
+      d.className="key "+(fingerMap[k]||"");
+      if(k===active) d.classList.add("active");
+      d.textContent=k;
+      r.appendChild(d);
+    });
+    kb.appendChild(r);
+  });
+}
+
+document.getElementById("input").addEventListener("input",e=>{
+  if(mode==="free") return;
+  const t=document.getElementById("text").textContent;
+  drawKeyboard(t[textIndex]?.toUpperCase());
+  textIndex++;
+});
+
+reset();
+</script>
+</body>
+</html>
